@@ -1,0 +1,24 @@
+{
+  "reference_audio_path": "./reference.wav",
+  "reference_transcript": "여기를 파일의 정확한 대본으로 수정하세요. 이 파일의 실제 내용은 채팅에 붙이지 마세요.",
+  "language": "Korean",
+  "output_path": "./generated",
+  "target_texts": [
+    "안녕, 오늘 하루는 어떻게 보냈어?",
+    "정말? 너무 잘됐다! 축하해.",
+    "괜찮아? 요즘 너무 무리하는 것 같아서 걱정돼.",
+    "갑자기 그렇게 말하면 나도 좀 부끄럽잖아."
+  ],
+  "seed": 20261205,
+  "benchmark_repeats": 3,
+  "consent": {
+    "speaker_permission": false,
+    "rights_holder_permission": false,
+    "voice_cloning_allowed": false,
+    "local_processing_allowed": false,
+    "reviewed_by_user": false,
+    "scope": "local_research",
+    "evidence_note": "",
+    "publication_allowed": false
+  }
+}

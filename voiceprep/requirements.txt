@@ -1,0 +1,9 @@
+# Install matching CUDA torch wheels first (see README). No source builds.
+torch==2.8.0+cu128
+torchaudio==2.8.0+cu128
+torchcodec==0.7.0
+pyannote.audio==4.0.3
+faster-whisper==1.2.1
+ctranslate2==4.6.0
+soundfile==0.14.0
+huggingface-hub==0.36.2

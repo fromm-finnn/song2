@@ -1,0 +1,17 @@
+flowchart TD
+    A[Authorized recording / local only] --> B[Inspect / diarize / human speaker selection]
+    B --> C[Exclude overlap / quality-filter segments]
+    C --> D[Candidate-only Korean ASR]
+    D --> E[Human listen / correct / approve]
+    E --> R[Private approved Reference Bank]
+    U[User message] --> H[Persona + bounded context]
+    H --> L[Gemini LLM]
+    L --> J[Validated dialogue / emotion / intensity / style]
+    J --> T[Text first]
+    J --> I[Original image selection]
+    J --> S[Fixed / emotion-aware reference selection]
+    R --> S
+    S --> W[Persistent Qwen worker + prompt cache]
+    J --> G[Optional Gemini TTS]
+    W --> P[Controlled WAV handoff / message playback]
+    G --> P

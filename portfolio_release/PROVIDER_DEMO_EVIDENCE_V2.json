@@ -1,0 +1,25 @@
+{
+  "sha256": "dce62b694168f3b080566ee843678fe3abc178c6dab7c69bc4534d2c2d7f1dd9",
+  "model": "gemini-3.8-flash-lite-tts",
+  "voice": "Despina",
+  "mode": "proposed",
+  "provider": "gemini-rest",
+  "latency_ms": 3561.57,
+  "duration_s": 10.73,
+  "sample_rate": 24000,
+  "new_gemini_tts_requests": 1,
+  "new_llm_requests": 0,
+  "new_qwen_requests": 0,
+  "private_reference_transmitted": false,
+  "response": {
+    "dialogue": "갑자기 그런 말을 하니까 좀 부끄럽네. 고맙기는 한데 오늘 그냥 평소랑 똑같은 옷 입었는걸.",
+    "emotion": "shy",
+    "intensity": 0.6,
+    "voice_style": "shy and playful tone"
+  },
+  "local_wav_sha256": "da2eca1f1dffedd2262050988cbba26ee437a32c8154fc92489a927eefd223a7",
+  "local_model": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+  "transport_attempts": 2,
+  "earlier_connection_failures": 1,
+  "comparison_scope": "Qualitative feature demonstration; different provider/voice, same public target dialogue. Not an objective quality benchmark."
+}

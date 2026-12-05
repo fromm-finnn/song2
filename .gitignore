@@ -1,0 +1,62 @@
+.env
+.env.*
+!.env.example
+*.token
+hf_token*
+/outputs/
+/demo/
+/SONG2_PORTFOLIO_ASSETS.zip
+# Preserve metadata-bearing local originals; source release substitutes clean copies.
+# Local chronological notes can contain machine paths and private provenance.
+/AGENTS.md
+/PROJECT_SPEC.md
+/LOCAL_TTS_SPEC.md
+/LOCAL_TTS_PROGRESS.md
+/voiceprep/README.md
+/voiceprep/AUDIO_DEBUGGING.md
+SONGI_PRIVATE_VOICE/
+# No standalone personal/generated speech or model artifacts. Only the selected
+# approved presentation MP4s in docs/videos are intentionally public.
+*.wav
+*.m4a
+*.mp3
+*.flac
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.npz
+*.npy
+*.pkl
+*.pickle
+*.onnx
+*.ckpt
+*.zip
+*.pem
+*.key
+.venv/
+.venv*/
+venv/
+__pycache__/
+.pytest_cache/
+outputs/audio/*
+outputs/checkpoints/
+outputs/browser-tests/
+evaluation/results/*
+*.pyc
+*.log
+# Independent local TTS experiment artifacts (never publish references/cache).
+local_tts/cache/
+local_tts/models/
+local_tts/references/
+local_tts/outputs/
+local_tts/tools/
+local_tts/private/
+*.private.json
+*.private.txt
+*.private.csv
+# Offline voice-preparation credentials, models and synthetic test artifacts.
+voiceprep/private/
+voiceprep/models/
+voiceprep/cache/
+voiceprep/outputs/

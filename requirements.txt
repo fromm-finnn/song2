@@ -1,0 +1,6 @@
+gradio==5.50.0
+google-genai==2.8.0
+pydantic==2.12.3
+httpx==0.29.0
+python-dotenv>=1.0,<2
+pytest>=8,<9

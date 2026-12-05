@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로컬 참조 음성 비교 평가</title>
+<style nonce="__NONCE__">
+:root{font:16px system-ui;color:#172033;background:#f4f6fa;color-scheme:light}
+*{box-sizing:border-box}
+body{max-width:1080px;margin:28px auto;padding:0 16px 48px;overflow-wrap:anywhere}h1{font-size:1.8rem}h2{font-size:1.25rem}
+section,article,label,.ratings{min-width:0;max-width:100%}
+section,article{background:white;border:1px solid #dce2ec;border-radius:12px;padding:18px;margin:16px 0}
+article{background:#fafbfe}button,select,textarea{font:inherit;max-width:100%;box-sizing:border-box}
+button{padding:10px 14px;margin:6px 8px 6px 0;max-width:calc(100% - 8px);white-space:normal;cursor:pointer;border:1px solid #abb8cb;border-radius:6px;background:#fff;color:#172033}
+button.primary{background:#2458b8;color:white}button:disabled{opacity:.5;cursor:default}
+label{display:block;margin:10px 0}select,textarea{padding:8px}#target,textarea{width:100%}
+audio{display:block;width:100%;max-width:100%;min-width:0;margin:8px 0}pre,p{white-space:pre-wrap;overflow-wrap:anywhere}pre{font:14px ui-monospace,monospace}
+.ratings{display:flex;flex-wrap:wrap;gap:18px}.ratings>label{flex:1 1 100px}.ratings select{display:block;width:100%;min-width:0}
+.notice{color:#45546b}.error{color:#a12b28}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+input:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #729be1;outline-offset:2px}
+@media(max-width:480px){section,article{padding:12px}.ratings{gap:12px}}
+</style>
+<h1>로컬 참조 음성 비교 평가</h1>
+<p>승인된 참조만 비교합니다. 참조 승인과 기존 SONG2 대화 화면은 별도로 유지됩니다.
+음성과 전사문은 비공개 자료입니다. 실제 화면과 음성 확인은 사용자만 수행하세요.</p>
+<p class="notice">Base 모델 · supports_emotion_instruction=false. 감정 지시문 제어를 지원하지 않습니다.
+동일한 모델·리비전·언어·시드·생성 매개변수와 선택한 한 문장으로 참조별 결과를 비교합니다.</p>
+<button id="refresh" type="button">새로 불러오기</button>
+<p id="status" role="status" aria-live="polite">불러오는 중…</p>
+<section aria-labelledby="settings-title"><h2 id="settings-title">고정 비교 설정</h2>
+<pre id="settings">설정을 불러오는 중…</pre>
+<label>공개 비교 문장 (고정 4개)<select id="target" disabled></select></label></section>
+<section aria-labelledby="refs-title"><h2 id="refs-title">승인된 참조 · 직접 1~4개 선택</h2>
+<p id="waiting">승인 대기 중입니다. 기존 검토 화면에서 직접 검토하고 승인하세요.</p>
+<p class="notice">서버가 기존 승인을 감시하여 내보냅니다. 이 화면은 승인을 요청하지 않습니다. 자동 선택과 자동 생성은 없습니다.</p>
+<div id="references"></div>
+<button id="generate" class="primary" type="button" disabled>Generate comparison · 비교 생성</button>
+<p id="worker" role="status"></p>
+<button id="clear-cache" type="button" disabled>프롬프트 캐시 비우기</button>
+<button id="unload" type="button" disabled>모델 언로드</button></section>
+<section aria-labelledby="exports-title"><h2 id="exports-title">내보내기 상태</h2><div id="export-errors"></div></section>
+<section aria-labelledby="results-title"><h2 id="results-title">생성 결과와 직접 청취 평가</h2>
+<p>미평가 값은 null입니다. 1은 낮음, 5는 높음입니다. 점수는 직접 입력하고 저장하세요.
+최적 참조 선택은 청취 확인과 유효한 평가가 서버에 저장된 결과에만 허용됩니다.</p>
+<p class="notice">시간은 서버 측 측정값입니다. 브라우저에서 처음 소리가 들릴 때까지의 시간이 아닙니다.
+메모리는 CUDA allocator(할당자) MiB입니다. GPU 전체 물리 사용량 또는 여유 VRAM이 아닙니다.
+캐시 적중 등으로 측정하지 않은 모델/프롬프트 단계 메모리는 미측정으로 표시합니다.</p>
+<p id="selected">최적 참조: 선택하지 않음</p><div id="jobs"></div></section>
+<script nonce="__NONCE__">
+'use strict';
+const csrf='__CSRF__', $=id=>document.getElementById(id);
+const errors={
+ VALIDATION_FAILED:'로컬 평가 요청을 완료하지 못했습니다. 설정을 직접 확인하세요.',REVIEW_FAILED:'로컬 요청을 완료하지 못했습니다.',
+ VALIDATION_BUSY:'생성 중입니다. 완료 후 다시 시도하세요.',WORKER_BUSY:'작업 중입니다. 완료 후 다시 시도하세요.',
+ WORKER_FAILED:'생성 작업이 실패했습니다. 자동 재시도하지 않습니다.',WORKER_UNAVAILABLE:'작업자를 사용할 수 없습니다.',
+ WORKER_TIMEOUT:'생성 작업의 제한 시간이 지났습니다. 자동으로 재시도하지 않습니다.',
+ WORKER_NOT_READY:'작업자가 준비되지 않았습니다. 설정을 직접 확인하세요.',
+ WORKER_INTERRUPTED:'서버 재시작으로 이전 대기 또는 실행 작업이 중단되었습니다. 자동으로 재개하지 않습니다.',
+ WORKER_START_FAILED:'작업자를 시작하지 못했습니다. 기존 실행 환경을 확인하세요.',
+ WORKER_EXITED:'작업자가 종료되었습니다. 작업 상태를 확인하세요. 자동으로 재시도하지 않습니다.',
+ WORKER_IO_FAILED:'작업자와의 입출력 통신에 실패했습니다. 작업 상태를 확인하세요.',
+ WORKER_PROTOCOL_INVALID:'작업자 응답 형식 검증에 실패했습니다. 기존 실행 환경을 확인하세요.',
+ INFERENCE_FAILED:'음성 생성에 실패했습니다. 자동으로 재시도하지 않습니다.',
+ CUDA_OOM:'GPU 메모리가 부족하여 생성에 실패했습니다. 다른 GPU 작업을 확인하세요. 자동으로 재시도하지 않습니다.',
+ REFERENCE_CHANGED:'참조 음성 또는 참조 정보가 변경되어 요청을 중단했습니다. 참조 검토 상태를 확인하세요.',
+ JOB_FAILED:'비교 작업에 실패했습니다. 작업 상태를 확인하세요. 자동으로 재시도하지 않습니다.',
+ ENVIRONMENT_VERSION_CHANGED:'검증된 실행 환경의 버전이 변경되었습니다. 기존 환경 구성을 확인하세요.',
+ CUDA_BF16_REQUIRED:'이 생성 경로에는 CUDA BF16 지원이 필요합니다. 기존 GPU와 실행 환경을 확인하세요.',
+ MODEL_SNAPSHOT_INVALID:'고정된 로컬 모델 파일 검증에 실패했습니다. 기존 모델 구성을 확인하세요.',
+ REFERENCE_FORMAT_INVALID:'참조 WAV 형식 검증에 실패했습니다. 기존 참조 음성을 직접 확인하세요.',
+ ZSTTS_ENVIRONMENT_REQUIRED:'기존 ZSTTS 실행 환경으로 평가 서버를 실행하세요.',
+ CONFIG_INVALID:'평가 설정을 직접 확인하세요.',REFERENCE_REQUIRED:'승인된 참조를 1~4개 직접 선택하세요.',
+ REFERENCES_INVALID:'승인된 참조를 중복 없이 1~4개 선택하세요.',REFERENCE_UNKNOWN:'참조 목록을 새로 불러오세요.',
+ REFERENCE_STALE:'참조 승인이 변경되었습니다. 목록을 새로 불러오세요.',REFERENCE_INVALID:'참조 검증에 실패했습니다.',
+ APPROVED_REFERENCE_REQUIRED:'기존 검토 화면에서 승인한 참조가 필요합니다.',
+ APPROVAL_STALE:'참조 승인이 변경되었습니다. 기존 검토 상태를 직접 확인하세요.',
+ REFERENCE_EXPORT_REQUIRED:'승인 참조의 내보내기를 기다린 뒤 목록을 새로 불러오세요.',
+ EXPORTED_REFERENCE_CHANGED:'내보낸 참조가 변경되어 요청을 중단했습니다.',
+ EXPORT_REGISTRY_INVALID:'참조 내보내기 목록의 검증에 실패했습니다.',
+ REFERENCE_VALIDATION_FAILED:'승인 참조의 검증에 실패했습니다. 기존 검토 상태를 확인하세요.',
+ REFERENCE_SELECTION_INVALID:'현재 승인된 참조를 중복 없이 1~4개 선택하세요.',
+ EXPORT_FAILED:'승인 참조의 내보내기에 실패했습니다.',TARGET_SLOT_INVALID:'고정 비교 문장 중 하나를 선택하세요.',
+ JOB_UNKNOWN:'작업을 찾을 수 없습니다.',JOB_ID_INVALID:'작업 식별자가 올바르지 않습니다.',
+ VALIDATION_JOB_INVALID:'유효한 비교 작업을 찾을 수 없습니다. 새로 불러오세요.',
+ COMPARISON_SETTINGS_CHANGED:'고정 비교 설정이 변경되었습니다. 새로 불러온 뒤 다시 비교하세요.',
+ VALIDATION_RESULT_UNAVAILABLE:'사용할 수 있는 비교 결과가 없습니다. 작업 상태를 확인하세요.',
+ GENERATED_AUDIO_CHANGED:'생성 음성이 변경되어 요청을 중단했습니다.',
+ VALIDATION_AUDIO_INVALID:'검증된 비교 결과 WAV만 재생할 수 있습니다.',
+ AUDIO_UNKNOWN:'결과 음성을 찾을 수 없습니다.',AUDIO_ID_INVALID:'음성 식별자가 올바르지 않습니다.',AUDIO_INVALID:'검증된 WAV만 재생할 수 있습니다.',
+ RATING_INVALID:'직접 청취 확인과 세 점수(1~5)가 필요합니다.',RATING_REQUIRED:'직접 청취 후 평가를 먼저 저장하세요.',
+ LISTENING_REQUIRED:'직접 청취 확인란을 선택하세요.',NOTES_INVALID:'메모는 1000자 이하여야 합니다.',
+ LISTENING_RATING_REQUIRED:'직접 청취를 확인하고 세 점수를 저장한 뒤 최적 참조를 선택하세요.',
+ SESSION_REQUIRED:'이 주소의 첫 화면을 다시 열어 주세요.',CSRF_INVALID:'보안 토큰이 변경되었습니다. 브라우저를 새로고침하세요.',
+ HOST_REJECTED:'안내된 로컬 주소를 사용하세요.',ORIGIN_REJECTED:'요청 출처가 올바르지 않습니다.',
+ FETCH_SITE_REJECTED:'평가 화면을 직접 열어 주세요.',ARGUMENT_INVALID:'실행 인수를 확인하세요.',
+ ANALYSIS_CONSENT_REQUIRED:'분석 동의를 직접 확인하세요.',CLONING_CONSENT_REQUIRED:'음성 복제 동의를 직접 확인하세요.',
+ HUMAN_REVIEW_REQUIRED:'기존 검토 화면에서 직접 청취하고 승인하세요.',REVIEW_REQUIRED:'기존 검토가 필요합니다.',
+ REVIEW_STALE:'검토가 변경되었습니다. 다시 불러오세요.',REVIEW_INVALID:'검토 검증에 실패했습니다.',
+ SOURCE_CHANGED:'원본이 변경되어 요청을 중단했습니다.',CANDIDATE_CHANGED:'참조 음성이 변경되었습니다.',
+ CANDIDATES_STALE:'참조 정보가 변경되었습니다.',CANDIDATE_UNKNOWN:'유효한 참조를 다시 선택하세요.',
+ PRIVATE_FILES_OUTSIDE_PROJECT_REQUIRED:'실제 비공개 파일은 프로젝트 밖에 두어야 합니다.',
+ SYNTHETIC_ONLY:'소유한 테스트 자료에만 합성 테스트 모드를 사용하세요.',
+ VALIDATION_ACTION_INVALID:'지원되는 평가 작업을 선택하세요.',VALIDATION_PAYLOAD_INVALID:'평가 요청 형식을 확인하세요.',
+ PAYLOAD_FIELDS_INVALID:'평가 요청 형식을 확인하세요.',ACTION_INVALID:'지원되지 않는 작업입니다.',
+ NETWORK_DISABLED:'외부 네트워크 요청은 차단되어 있습니다.'
+};
+const uuid=/^[0-9a-f]{32}$/;
+let state=null, pending=false, loading=false, timer=null, refsSignature='', targetsSignature='';
+const chosen=new Set(), jobViews=new Map(), itemViews=new Map();
+function node(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;}
+function fixedError(code){return Object.hasOwn(errors,code)?code+': '+errors[code]:'VALIDATION_FAILED: '+errors.VALIDATION_FAILED;}
+function fail(error){$('status').textContent=fixedError(error?.code);}
+function validRating(r){return r&&r.listened===true&&['speaker_similarity','pronunciation','naturalness'].every(k=>Number.isInteger(r[k])&&r[k]>=1&&r[k]<=5);}
+function workBusy(){return Boolean(state&&(state.worker?.busy||(state.jobs||[]).some(j=>['queued','pending','running','accepted'].includes(j.status))));}
+function gate(){
+ const ready=Boolean(state)&&!pending&&!loading, busy=workBusy();
+ $('refresh').disabled=pending||loading;
+ $('target').disabled=!ready||busy||$('target').options.length!==4;
+ $('generate').disabled=!ready||busy||chosen.size<1||chosen.size>4||$('target').disabled;
+ for(const id of ['clear-cache','unload'])$(id).disabled=!ready||busy;
+ for(const box of $('references').querySelectorAll('input'))box.disabled=!ready||busy||(!box.checked&&chosen.size>=4);
+ for(const view of itemViews.values()){
+  for(const control of [...view.scores,view.listened,view.notes])control.disabled=!ready;
+  view.save.disabled=!ready||!view.listened.checked||view.notes.value.length>1000||view.scores.some(s=>!s.value);
+  view.select.disabled=!ready||!validRating(view.item.rating);
+ }
+}
+function settingsText(s){
+ if(!s)return '미측정';
+ return ['model: '+(s.model??'미측정'),'revision: '+(s.revision??'미측정'),'language: '+(s.language??'미측정'),
+  'seed: '+(s.seed??'미측정'),'generation_parameters: '+JSON.stringify(s.generation_parameters??null),
+  'prompt_cache_capacity: '+(s.prompt_cache_capacity??'미측정'),'max_references: '+(s.max_references??'미측정')].join('\n');
+}
+function player(id){
+ const audio=node('audio');audio.controls=true;audio.preload='none';
+ if(uuid.test(id))audio.src='/audio/'+id+'.wav';
+ audio.addEventListener('error',()=>{$('status').textContent=fixedError('AUDIO_INVALID');});return audio;
+}
+function metricsText(m){
+ m=m||{};const lines=['model_load_s','prompt_build_s','cache_hit','synthesis_s','audio_duration_s','rtf'].map(k=>k+': '+(m[k]??'미측정'));
+ for(const phase of ['synthesis_memory','model_memory','prompt_memory']){
+  const value=phase==='synthesis_memory'?m[phase]:m[phase]?.after;
+  for(const key of ['allocated_mib','reserved_mib','peak_allocated_mib','peak_reserved_mib'])lines.push(phase+'.'+key+': '+(value?.[key]??'미측정'));
+ }return lines.join('\n');
+}
+function renderReferences(){
+ const refs=state.references||[], signature=JSON.stringify(refs);
+ const ids=new Set(refs.map(r=>r.candidate_id));for(const id of chosen)if(!ids.has(id))chosen.delete(id);
+ if(signature!==refsSignature){
+  refsSignature=signature;$('references').replaceChildren();
+  for(const ref of refs){
+   const card=node('article'),label=node('label'),box=node('input');box.type='checkbox';box.value=ref.candidate_id;box.checked=chosen.has(ref.candidate_id);
+   box.addEventListener('change',()=>{if(box.checked&&chosen.size<4)chosen.add(ref.candidate_id);else{chosen.delete(ref.candidate_id);box.checked=false;}gate();});
+   label.append(box,document.createTextNode(' '+ref.candidate_id));card.append(label,node('p','reference_id: '+ref.reference_id+' · '+ref.duration_s+'초'),node('p',ref.transcript),player(ref.audio_id));$('references').append(card);
+  }
+ }
+ $('waiting').hidden=refs.length>0;
+}
+function makeItem(job,item,parent){
+ const card=node('article'),title=node('h3'),measured=node('pre'),saved=node('p'),form=node('div'),listenLabel=node('label'),listened=node('input');
+ listened.type='checkbox';listened.checked=false;listenLabel.append(listened,document.createTextNode(' 이 결과 음성을 직접 들었습니다'));
+ const row=node('div');row.className='ratings';const scores=[];
+ for(const [key,text] of [['speaker_similarity','화자 유사도'],['pronunciation','발음'],['naturalness','자연스러움']]){
+  const label=node('label',text),select=node('select');select.dataset.rating=key;select.setAttribute('aria-label',text+' '+item.audio_id);
+  const empty=node('option','미평가 (null)');empty.value='';select.append(empty);
+  for(let i=1;i<=5;i++){const option=node('option',String(i));option.value=String(i);select.append(option);}label.append(select);row.append(label);scores.push(select);
+ }
+ const noteLabel=node('label','메모 (선택, 1000자 이하)'),notes=node('textarea');notes.maxLength=1000;notes.rows=2;noteLabel.append(notes);
+ const save=node('button','평가 저장'),select=node('button','이 결과를 최적 참조로 선택');save.type=select.type='button';
+ const view={item,title,measured,saved,listened,scores,notes,save,select,card};
+ save.addEventListener('click',()=>{
+  if(save.disabled||pending)return;
+  const rating=Object.fromEntries(scores.map(s=>[s.dataset.rating,Number(s.value)]));
+  send({action:'rate',job_id:job.job_id,audio_id:item.audio_id,listened:listened.checked,...rating,notes:notes.value});
+ });
+ select.addEventListener('click',()=>{if(!select.disabled)send({action:'select',job_id:job.job_id,audio_id:item.audio_id});});
+ for(const control of [...scores,listened,notes])control.addEventListener('input',gate);
+ form.append(listenLabel,row,noteLabel,save,select);card.append(title,player(item.audio_id),measured,saved,form);parent.append(card);return view;
+}
+function renderJobs(){
+ const activeJobs=new Set(),activeItems=new Set();
+ for(const job of state.jobs||[]){
+  activeJobs.add(job.job_id);let view=jobViews.get(job.job_id);
+  if(!view){const card=node('article'),heading=node('h3'),settings=node('pre'),error=node('p'),items=node('div');card.append(heading,settings,error,items);$('jobs').append(card);view={card,heading,settings,error,items};jobViews.set(job.job_id,view);}
+  view.heading.textContent=job.job_id+' · '+job.status;view.settings.textContent=settingsText(job.settings);
+  view.error.textContent=job.error?fixedError(job.error):'';view.error.className='error';
+  for(const item of job.items||[]){
+   const key=job.job_id+':'+item.audio_id;activeItems.add(key);let result=itemViews.get(key);
+   if(!result){result=makeItem(job,item,view.items);itemViews.set(key,result);}
+   const audio=result.card.querySelector('audio');if(!audio.hasAttribute('src')&&uuid.test(item.audio_id))audio.src='/audio/'+item.audio_id+'.wav';
+   result.item=item;result.title.textContent='참조 '+item.candidate_id+' · '+item.reference_id+' · 문장 '+(item.target_slot+1);
+   result.measured.textContent=metricsText(item.metrics);
+   result.saved.textContent=item.rating===null||item.rating===undefined?'저장된 평가: null (미평가)':
+    '저장된 평가 · 청취 확인: '+(item.rating.listened===true?'true':'false')+' · 화자 유사도: '+(item.rating.speaker_similarity??'null')+' · 발음: '+(item.rating.pronunciation??'null')+' · 자연스러움: '+(item.rating.naturalness??'null');
+  }
+ }
+ for(const [key,v] of itemViews)if(!activeItems.has(key)){v.card.querySelector('audio').pause();v.card.remove();itemViews.delete(key);}
+ for(const [key,v] of jobViews)if(!activeJobs.has(key)){v.card.remove();jobViews.delete(key);}
+}
+function render(value){
+ state=value;$('settings').textContent=settingsText(state.settings);
+ const targets=state.settings?.targets||[], signature=JSON.stringify(targets);
+ if(signature!==targetsSignature){targetsSignature=signature;const previous=$('target').value;$('target').replaceChildren();
+  if(targets.length===4&&targets.every(t=>typeof t==='string'))for(const [i,text] of targets.entries()){const option=node('option',(i+1)+'. '+text);option.value=String(i);$('target').append(option);}
+  if(['0','1','2','3'].includes(previous))$('target').value=previous;
+ }
+ renderReferences();renderJobs();
+ $('worker').textContent='작업자: '+(state.worker?.running?'실행 중':'대기 / 언로드')+' · '+(workBusy()?'비교 생성 중':'새 요청 가능');
+ $('selected').textContent=state.selected?'최적 참조: '+state.selected.candidate_id+' · 작업 '+state.selected.job_id+' · 음성 '+state.selected.audio_id:'최적 참조: 선택하지 않음';
+ $('export-errors').replaceChildren();for(const error of state.export_errors||[])$('export-errors').append(node('p',error.candidate_id+' · '+fixedError(error.code)));
+ if(!(state.export_errors||[]).length)$('export-errors').append(node('p','내보내기 오류 없음'));
+ gate();
+}
+async function request(path,options={}){
+ let response,value;try{response=await fetch(path,{credentials:'same-origin',cache:'no-store',...options});value=await response.json();}catch(_){throw {code:'VALIDATION_FAILED'};}
+ if(!response.ok)throw {code:Object.hasOwn(errors,value?.code)?value.code:'VALIDATION_FAILED'};return value;
+}
+function schedule(){clearTimeout(timer);timer=null;if(state&&workBusy())timer=setTimeout(()=>reload(),1500);}
+async function reload(){
+ if(pending||loading)return;loading=true;clearTimeout(timer);gate();
+ try{render(await request('/api/state'));if($('status').textContent==='불러오는 중…'||$('status').textContent.startsWith('VALIDATION_FAILED:'))$('status').textContent='불러왔습니다. 참조 선택과 생성은 직접 수행하세요.';}
+ catch(error){state=null;for(const audio of document.querySelectorAll('audio')){audio.pause();audio.removeAttribute('src');audio.load();}refsSignature='';fail(error);}
+ finally{loading=false;gate();schedule();}
+}
+async function send(payload){
+ if(pending||loading||!state)return;pending=true;clearTimeout(timer);gate();$('status').textContent='요청 처리 중…';
+ try{
+  await request('/api/review',{method:'POST',headers:{'Content-Type':'application/json','X-Review-CSRF':csrf},body:JSON.stringify(payload)});
+  // Mutation responses may be accepted-job acknowledgements. State is canonical.
+  render(await request('/api/state'));$('status').textContent=payload.action==='generate'?'비교 요청을 접수했습니다. 완료 후 직접 재생하세요.':'요청을 저장했습니다.';
+ }catch(error){fail(error);}
+ finally{pending=false;gate();schedule();}
+}
+$('refresh').addEventListener('click',()=>state?send({action:'refresh'}):reload());
+$('generate').addEventListener('click',()=>{if(!$('generate').disabled)send({action:'generate',candidate_ids:[...chosen],target_slot:Number($('target').value)});});
+$('clear-cache').addEventListener('click',()=>send({action:'clear_cache'}));
+$('unload').addEventListener('click',()=>send({action:'unload'}));
+reload();
+</script>
+</html>

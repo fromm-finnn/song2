@@ -1,0 +1,100 @@
+{
+  "conversation": {
+    "file": "screenshots/conversation.png",
+    "caption": "Authored conversational example; Mock test tones, not Live dialogue or speech.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  },
+  "message-audio": {
+    "file": "screenshots/message-audio.png",
+    "caption": "Real native playback/progress of a non-speech test tone; not a voice-quality sample.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  },
+  "voice": {
+    "file": "screenshots/voice.png",
+    "caption": "Voice settings, Mock fixture; no Gemini or Local voice generation.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  },
+  "research": {
+    "file": "screenshots/research.png",
+    "caption": "Research UI, initial empty Mock debug state; no private metrics or paths.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  },
+  "landing": {
+    "file": "screenshots/landing.png",
+    "caption": "Empty SONG2 conversation; Mock fixture with original character artwork.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  },
+  "emotion-neutral": {
+    "file": "screenshots/emotion-neutral.png",
+    "caption": "Deterministic Mock neutral image switch; NOT a Live emotion-quality evaluation.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  },
+  "emotion-happy": {
+    "file": "screenshots/emotion-happy.png",
+    "caption": "Deterministic Mock happy image switch; NOT a Live emotion-quality evaluation.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  },
+  "emotion-shy": {
+    "file": "screenshots/emotion-shy.png",
+    "caption": "Deterministic Mock shy image switch; NOT a Live emotion-quality evaluation.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  },
+  "emotion-angry": {
+    "file": "screenshots/emotion-angry.png",
+    "caption": "Deterministic Mock angry image switch; NOT a Live emotion-quality evaluation.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  },
+  "emotion-worried": {
+    "file": "screenshots/emotion-worried.png",
+    "caption": "Deterministic Mock worried image switch; NOT a Live emotion-quality evaluation.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  },
+  "emotion-surprised": {
+    "file": "screenshots/emotion-surprised.png",
+    "caption": "Deterministic Mock surprised image switch; NOT a Live emotion-quality evaluation.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  },
+  "mobile": {
+    "file": "screenshots/mobile.png",
+    "caption": "390×844 desktop-browser emulation; authored Mock conversation, not phone-keyboard certification.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  },
+  "reference-review": {
+    "file": "screenshots/reference-review.png",
+    "caption": "Existing review UI on an owned ephemeral fixture. Fabricated examples/test tones only; no real approval/rating or measured latency.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  },
+  "reference-comparison": {
+    "file": "screenshots/reference-comparison.png",
+    "caption": "Existing comparison UI on an owned ephemeral fixture. Fabricated examples/test tones only; no real approval/rating or measured latency.",
+    "data_origin": "authored_mock_fixture_not_private_data",
+    "speech_audio_included": false,
+    "art_rights_confirmation_required": true
+  }
+}

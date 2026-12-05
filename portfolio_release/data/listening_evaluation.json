@@ -1,0 +1,36 @@
+{
+  "scope": "historical_operator_listening_not_independent_MOS",
+  "rated_outputs": 4,
+  "listener_count_verified": null,
+  "scale": {
+    "min": 1,
+    "max": 5
+  },
+  "scores": {
+    "speaker_similarity": {
+      "n": 4,
+      "mean": 2.5,
+      "median": 2.5,
+      "min": 1,
+      "max": 4
+    },
+    "pronunciation": {
+      "n": 4,
+      "mean": 2.75,
+      "median": 2.5,
+      "min": 1,
+      "max": 5
+    },
+    "naturalness": {
+      "n": 4,
+      "mean": 2.5,
+      "median": 2.5,
+      "min": 1,
+      "max": 4
+    }
+  },
+  "emotion_alignment": null,
+  "independent_objective_speaker_metric": null,
+  "notes_exported": false,
+  "audio_publication_authorized": false
+}

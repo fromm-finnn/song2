@@ -1,0 +1,38 @@
+{
+  "scope": "existing_local_extraction",
+  "reports": [
+    {
+      "candidates": 20,
+      "eligible_turns": 55,
+      "filter_statistics": {
+        "target_turns": 503,
+        "overlap_rejected_turns": 118,
+        "duration_rejected_turns": 326,
+        "nonoverlap_duration_eligible_turns": 59,
+        "unique_intervals_examined": 59,
+        "quality_rejected_intervals": 4,
+        "quality_rejection_reasons": {
+          "SILENCE": 4
+        },
+        "quality_pass_intervals": 55,
+        "ranked_limit_dropped": 35
+      },
+      "extraction_s": 34.031892800001515
+    }
+  ],
+  "duration_definition": "saved_waveform_frame_duration_not_rounded_turn_interval",
+  "candidate_duration_s": {
+    "n": 20,
+    "mean": 5.234516666666667,
+    "median": 4.693197916666667,
+    "min": 3.378791666666667,
+    "max": 7.6295
+  },
+  "total_candidate_duration_s": 104.69033333333331,
+  "asr_measurements": [
+    {
+      "model_loading_s": 0.9434870999975828,
+      "inference_s": 30.61894949999987
+    }
+  ]
+}

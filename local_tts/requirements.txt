@@ -1,0 +1,8 @@
+# Separate environment ONLY. Install matching CUDA torch/torchaudio first.
+# Official Windows CPython 3.11 wheels, https://download.pytorch.org/whl/cu128
+torch==2.8.0+cu128
+torchaudio==2.8.0+cu128
+qwen-tts==0.1.1
+transformers==4.57.3
+accelerate==1.12.0
+# Remaining transitive versions are captured in requirements-lock.txt after validation.

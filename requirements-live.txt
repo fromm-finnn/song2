@@ -1,0 +1,2 @@
+# Compatibility entry point: Phase 3 now installs one compatible dependency set.
+-r requirements.txt

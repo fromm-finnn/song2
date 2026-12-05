@@ -1,0 +1,59 @@
+{
+  "scope": "tested_direct_components_not_complete_license_SBOM",
+  "environment_versions": {
+    "app": {
+      "google-genai": "2.8.0",
+      "gradio": "5.50.0",
+      "httpx": "0.29.0",
+      "huggingface-hub": "1.33.0",
+      "pydantic": "2.12.3",
+      "python-dotenv": "1.2.4",
+      "websockets": "15.0.1"
+    },
+    "local_tts": {
+      "accelerate": "1.12.0",
+      "gradio": "6.17.3",
+      "httpx": "0.29.0",
+      "huggingface-hub": "0.36.2",
+      "pydantic": "2.14.4",
+      "qwen-tts": "0.1.1",
+      "soundfile": "0.14.0",
+      "torch": "2.8.0+cu128",
+      "torchaudio": "2.8.0+cu128",
+      "transformers": "4.57.3"
+    },
+    "voiceprep": {
+      "ctranslate2": "4.6.0",
+      "faster-whisper": "1.2.1",
+      "huggingface-hub": "0.36.2",
+      "pyannote-audio": "4.0.3",
+      "soundfile": "0.14.0",
+      "torch": "2.8.0+cu128",
+      "torchaudio": "2.8.0+cu128",
+      "torchcodec": "0.7.0"
+    }
+  },
+  "python_tested": "3.11.7",
+  "hardware": "NVIDIA RTX 3060 Ti 8 GB",
+  "dtype": "bfloat16",
+  "attention_backend": "sdpa",
+  "qwen": {
+    "id": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+    "revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+    "license": "Apache-2.0"
+  },
+  "diarization": {
+    "id": "pyannote/speaker-diarization-community-1",
+    "revision": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee",
+    "license": "CC-BY-4.0",
+    "gated": true
+  },
+  "asr": {
+    "id": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "license": "MIT"
+  },
+  "weights_bundled": false,
+  "project_source_license": "MIT (project-authored code only)",
+  "artwork_rights_confirmed": false
+}

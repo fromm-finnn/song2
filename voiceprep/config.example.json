@@ -1,0 +1,32 @@
+{
+  "workspace": "..",
+  "ffmpeg": "C:/ffmpeg/bin/ffmpeg.exe",
+  "ffprobe": "C:/ffmpeg/bin/ffprobe.exe",
+  "ffplay": "C:/ffmpeg/bin/ffplay.exe",
+  "num_speakers": 2,
+  "segmentation_batch_size": 2,
+  "embedding_batch_size": 4,
+  "max_call_minutes": 120,
+  "max_candidates": 20,
+  "quality": {
+    "min_seconds": 3.0,
+    "max_seconds": 10.0,
+    "max_clipping_fraction": 0.001,
+    "max_silence_fraction": 0.35,
+    "min_rms_dbfs": -38.0,
+    "silence_dbfs": -42.0,
+    "boundary_padding_seconds": 0.12,
+    "max_noise_flatness_heuristic": 0.6
+  },
+  "consent": {
+    "all_parties_analysis_permission": false,
+    "speaker_permission": false,
+    "rights_holder_permission": false,
+    "voice_cloning_allowed": false,
+    "local_processing_allowed": false,
+    "reviewed_by_user": false,
+    "scope": "local_research",
+    "evidence_note": "",
+    "publication_allowed": false
+  }
+}

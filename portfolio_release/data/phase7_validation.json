@@ -1,0 +1,27 @@
+{
+  "phase": 7,
+  "new_inference_calls": 0,
+  "new_installations": 0,
+  "ui_modified": false,
+  "product_source_modified": false,
+  "all_20_images_pixel_identical": true,
+  "app_tests_existing_environment": {
+    "tests": 204,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "source_candidate_tests_existing_environment": {
+    "tests": 204,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "fresh_dependency_install_tested": false,
+  "new_browser_or_gpu_test": false,
+  "private_speech_included": false,
+  "art_rights_pending": true,
+  "source_license": "MIT code only",
+  "repository_created_or_pushed": false,
+  "pages_modified": false
+}

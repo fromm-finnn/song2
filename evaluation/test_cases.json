@@ -1,0 +1,12 @@
+[
+  {"id": "happy_01", "input": "나 드디어 취업에 성공했어!", "expected_emotion": "happy"},
+  {"id": "worried_01", "input": "요즘 연구가 잘 안 돼서 너무 힘들어.", "expected_emotion": "worried"},
+  {"id": "surprised_01", "input": "나 사실 내일 해외로 떠나게 됐어.", "expected_emotion": "surprised"},
+  {"id": "shy_01", "input": "송이야, 너 오늘 정말 예쁘다.", "expected_emotion": "shy"},
+  {"id": "angry_01", "input": "미안해. 너랑 한 약속을 또 잊어버렸어.", "expected_emotion": "angry"},
+  {"id": "neutral_01", "input": "송이야, 오늘 뭐 했어?", "expected_emotion": "neutral"},
+  {"id": "empathy_01", "input": "오늘 너무 힘들어서 울었어.", "expected_emotion": "worried"},
+  {"id": "compliment_01", "input": "송이는 정말 예쁘고 다정해.", "expected_emotion": "shy"},
+  {"id": "memory_name_01", "history": [{"role": "user", "content": "내 이름은 민수야."}, {"role": "assistant", "content": "반가워, 민수!"}], "input": "내 이름 기억해?", "expected_fact": "민수"},
+  {"id": "memory_event_01", "history": [{"role": "user", "content": "내일 웹툰 회사 면접이 있어서 걱정돼."}, {"role": "assistant", "content": "많이 준비했잖아. 나도 응원하고 있을게."}], "input": "아까 말한 일정이 뭐였지?", "expected_fact": "면접", "note": "Live에서 수동 확인할 맥락 시나리오. Mock은 일반 사건 회상을 구현하지 않음."}
+]
