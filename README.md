@@ -11,6 +11,8 @@ The website is a static presentation with prerecorded demonstrations, not a host
 
 <!-- PUBLIC_RELEASE_LINKS -->
 
+[Source repository](https://github.com/fromm-finnn/song2)
+
 Project-authored code is [MIT licensed](LICENSE), copyright 2026 Dongchan Kim.
 Character artwork, screenshots, video/audio and third-party materials are
 [excluded from that code license](LICENSE_SCOPE.md).
