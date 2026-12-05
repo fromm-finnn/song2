@@ -11,6 +11,8 @@ The website is a static presentation with prerecorded demonstrations, not a host
 
 <!-- PUBLIC_RELEASE_LINKS -->
 
+[Project page](https://fromm-finnn.github.io/song2/) ·
+[Main demo](https://fromm-finnn.github.io/song2/videos/SONG2_Main_Demo_Final.mp4) ·
 [Source repository](https://github.com/fromm-finnn/song2)
 
 Project-authored code is [MIT licensed](LICENSE), copyright 2026 Dongchan Kim.
